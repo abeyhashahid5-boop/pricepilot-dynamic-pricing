@@ -1,0 +1,305 @@
+{
+  "seasonal_demand_index": {
+    "Beauty & Personal Care": {
+      "2": {
+        "index": 0.458,
+        "level": "Low"
+      },
+      "9": {
+        "index": 0.571,
+        "level": "Low"
+      },
+      "10": {
+        "index": 0.614,
+        "level": "Low"
+      },
+      "6": {
+        "index": 0.684,
+        "level": "Low"
+      },
+      "4": {
+        "index": 0.691,
+        "level": "Medium"
+      },
+      "5": {
+        "index": 0.735,
+        "level": "Medium"
+      },
+      "3": {
+        "index": 0.777,
+        "level": "Medium"
+      },
+      "1": {
+        "index": 0.895,
+        "level": "Medium"
+      },
+      "8": {
+        "index": 1.059,
+        "level": "High"
+      },
+      "7": {
+        "index": 1.087,
+        "level": "High"
+      },
+      "12": {
+        "index": 1.76,
+        "level": "High"
+      },
+      "11": {
+        "index": 2.67,
+        "level": "High"
+      }
+    },
+    "Clothing": {
+      "9": {
+        "index": 0.357,
+        "level": "Low"
+      },
+      "7": {
+        "index": 0.395,
+        "level": "Low"
+      },
+      "10": {
+        "index": 0.494,
+        "level": "Low"
+      },
+      "1": {
+        "index": 0.537,
+        "level": "Low"
+      },
+      "6": {
+        "index": 0.562,
+        "level": "Medium"
+      },
+      "12": {
+        "index": 0.748,
+        "level": "Medium"
+      },
+      "2": {
+        "index": 0.858,
+        "level": "Medium"
+      },
+      "4": {
+        "index": 0.957,
+        "level": "Medium"
+      },
+      "8": {
+        "index": 0.99,
+        "level": "High"
+      },
+      "3": {
+        "index": 1.165,
+        "level": "High"
+      },
+      "5": {
+        "index": 1.227,
+        "level": "High"
+      },
+      "11": {
+        "index": 3.712,
+        "level": "High"
+      }
+    },
+    "Electronics": {
+      "10": {
+        "index": 0.358,
+        "level": "Low"
+      },
+      "9": {
+        "index": 0.517,
+        "level": "Low"
+      },
+      "7": {
+        "index": 0.531,
+        "level": "Low"
+      },
+      "1": {
+        "index": 0.535,
+        "level": "Low"
+      },
+      "4": {
+        "index": 0.542,
+        "level": "Medium"
+      },
+      "12": {
+        "index": 0.545,
+        "level": "Medium"
+      },
+      "8": {
+        "index": 0.596,
+        "level": "Medium"
+      },
+      "6": {
+        "index": 0.831,
+        "level": "Medium"
+      },
+      "2": {
+        "index": 0.979,
+        "level": "High"
+      },
+      "3": {
+        "index": 1.102,
+        "level": "High"
+      },
+      "5": {
+        "index": 1.442,
+        "level": "High"
+      },
+      "11": {
+        "index": 4.02,
+        "level": "High"
+      }
+    },
+    "Food & Beverage": {
+      "9": {
+        "index": 0.436,
+        "level": "Low"
+      },
+      "3": {
+        "index": 0.616,
+        "level": "Low"
+      },
+      "12": {
+        "index": 0.617,
+        "level": "Low"
+      },
+      "2": {
+        "index": 0.634,
+        "level": "Low"
+      },
+      "1": {
+        "index": 0.708,
+        "level": "Medium"
+      },
+      "10": {
+        "index": 0.822,
+        "level": "Medium"
+      },
+      "7": {
+        "index": 1.115,
+        "level": "Medium"
+      },
+      "6": {
+        "index": 1.212,
+        "level": "Medium"
+      },
+      "5": {
+        "index": 1.348,
+        "level": "High"
+      },
+      "4": {
+        "index": 1.387,
+        "level": "High"
+      },
+      "8": {
+        "index": 1.542,
+        "level": "High"
+      },
+      "11": {
+        "index": 1.564,
+        "level": "High"
+      }
+    },
+    "Home & Living": {
+      "9": {
+        "index": 0.521,
+        "level": "Low"
+      },
+      "1": {
+        "index": 0.523,
+        "level": "Low"
+      },
+      "10": {
+        "index": 0.535,
+        "level": "Low"
+      },
+      "6": {
+        "index": 0.641,
+        "level": "Low"
+      },
+      "7": {
+        "index": 0.655,
+        "level": "Medium"
+      },
+      "12": {
+        "index": 0.678,
+        "level": "Medium"
+      },
+      "8": {
+        "index": 0.699,
+        "level": "Medium"
+      },
+      "4": {
+        "index": 1.004,
+        "level": "Medium"
+      },
+      "3": {
+        "index": 1.039,
+        "level": "High"
+      },
+      "2": {
+        "index": 1.043,
+        "level": "High"
+      },
+      "5": {
+        "index": 1.076,
+        "level": "High"
+      },
+      "11": {
+        "index": 3.585,
+        "level": "High"
+      }
+    },
+    "Other": {
+      "7": {
+        "index": 0.465,
+        "level": "Low"
+      },
+      "9": {
+        "index": 0.467,
+        "level": "Low"
+      },
+      "1": {
+        "index": 0.534,
+        "level": "Low"
+      },
+      "10": {
+        "index": 0.577,
+        "level": "Low"
+      },
+      "8": {
+        "index": 0.589,
+        "level": "Medium"
+      },
+      "12": {
+        "index": 0.628,
+        "level": "Medium"
+      },
+      "4": {
+        "index": 0.676,
+        "level": "Medium"
+      },
+      "6": {
+        "index": 0.781,
+        "level": "Medium"
+      },
+      "5": {
+        "index": 0.992,
+        "level": "High"
+      },
+      "2": {
+        "index": 1.061,
+        "level": "High"
+      },
+      "11": {
+        "index": 1.413,
+        "level": "High"
+      },
+      "3": {
+        "index": 3.816,
+        "level": "High"
+      }
+    }
+  },
+  "demand_index_source": "Units sold per category group and calendar month, Pakistan e-commerce orders FY2016-17 and FY2017-18 (completed/delivered orders only)."
+}

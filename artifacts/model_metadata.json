@@ -1,0 +1,120 @@
+{
+  "model_name": "PricePilot market-price MLP (quantile output)",
+  "framework": "TensorFlow 2.22.0 / Keras 3.16.0",
+  "trained_at_utc": "2026-12-16 19:56",
+  "dataset": "Pakistan's Largest E-Commerce Dataset (Kaggle, zusmani), completed orders Jul 2016 - Aug 2018",
+  "observation_unit": "one product (SKU) in one month",
+  "target": "log(observed median price / reference price)",
+  "outputs": {
+    "quantiles": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "meaning": "low (10th pct), typical (median) and high (90th pct) log price change"
+  },
+  "selected_run": "run_14",
+  "selection_metric": "validation pinball loss",
+  "selected_config": {
+    "output": "quantile",
+    "loss": "pinball",
+    "optimizer": "adam",
+    "learning_rate": 0.01,
+    "hidden_units": [
+      128,
+      64,
+      32
+    ],
+    "dropout": 0.2,
+    "l1": 0.0,
+    "l2": 1e-05,
+    "batch_size": 256,
+    "early_stopping": true,
+    "patience": 10,
+    "reduce_lr": false,
+    "max_epochs": 100
+  },
+  "greedy_final_config": {
+    "output": "quantile",
+    "loss": "pinball",
+    "optimizer": "adam",
+    "learning_rate": 0.01,
+    "hidden_units": [
+      128,
+      64,
+      32
+    ],
+    "dropout": 0.2,
+    "l1": 0.0,
+    "l2": 1e-05,
+    "batch_size": 256,
+    "early_stopping": true,
+    "patience": 10,
+    "reduce_lr": false,
+    "max_epochs": 100
+  },
+  "numeric_features": [
+    "ref_spread",
+    "log_ref_count",
+    "ref_gap_months",
+    "log_prev_units",
+    "prev_units_missing"
+  ],
+  "categorical_features": [
+    "category_group",
+    "month"
+  ],
+  "rows": {
+    "train": 28253,
+    "validation": 6504,
+    "test": 6010
+  },
+  "split_months": {
+    "train": [
+      "2016-08",
+      "2017-12"
+    ],
+    "validation": [
+      "2018-01",
+      "2018-04"
+    ]
+  },
+  "validation_metrics": {
+    "mae_pkr": 66.67,
+    "rmse_pkr": 282.99,
+    "r2_pkr": 0.99847,
+    "mape_percent": 3.513,
+    "log_change_mae": 0.03302,
+    "log_change_rmse": 0.09862,
+    "pinball": 0.015324,
+    "coverage_80": 0.8386,
+    "mean_range_width_percent": 6.48
+  },
+  "validation_baseline_constant_range": {
+    "mae_pkr": 66.42,
+    "rmse_pkr": 283.05,
+    "r2_pkr": 0.99847,
+    "mape_percent": 3.501,
+    "log_change_mae": 0.03288,
+    "log_change_rmse": 0.09865,
+    "n": 6504,
+    "pinball": 0.016669,
+    "coverage_80": 0.8213,
+    "mean_range_width_percent": 8.93
+  },
+  "validation_baseline_constant_quantiles": [
+    -0.09353499114513397,
+    0.0,
+    0.0
+  ],
+  "validation_naive_price_baseline": {
+    "mae_pkr": 66.42,
+    "rmse_pkr": 283.05,
+    "r2_pkr": 0.99847,
+    "mape_percent": 3.501,
+    "log_change_mae": 0.03288,
+    "log_change_rmse": 0.09865,
+    "n": 6504
+  },
+  "sales_mask_rate": 0.3
+}

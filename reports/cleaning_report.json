@@ -1,0 +1,31 @@
+{
+  "raw_rows_including_blank": 1048575,
+  "after_dropping_blank_rows": 584524,
+  "after_keeping_completed_statuses": 315487,
+  "completed_statuses_used": [
+    "complete",
+    "closed",
+    "received",
+    "paid",
+    "cod"
+  ],
+  "after_valid_sku_price_qty": 314645,
+  "unparseable_dates_dropped": 0,
+  "unknown_category_rows_dropped": 3376,
+  "duplicate_item_ids_dropped": 0,
+  "final_rows": 311269,
+  "unique_products": 63794,
+  "date_range": [
+    "2016-07-01",
+    "2018-08-28"
+  ],
+  "rows_per_category_group": {
+    "Electronics": 94505,
+    "Clothing": 87658,
+    "Food & Beverage": 51287,
+    "Other": 34155,
+    "Beauty & Personal Care": 27465,
+    "Home & Living": 16199
+  },
+  "source_file": "archive_2.zip"
+}

@@ -1,0 +1,224 @@
+{
+  "test_months": [
+    "2018-05",
+    "2018-08"
+  ],
+  "mlp": {
+    "mae_pkr": 115.03,
+    "rmse_pkr": 769.55,
+    "r2_pkr": 0.99395,
+    "mape_percent": 4.279,
+    "log_change_mae": 0.03975,
+    "log_change_rmse": 0.1188,
+    "n": 6010,
+    "pinball": 0.018914,
+    "coverage_80": 0.8399,
+    "mean_range_width_percent": 13.05,
+    "median_range_width_percent": 8.46
+  },
+  "mlp_without_sales_history": {
+    "mae_pkr": 115.04,
+    "rmse_pkr": 769.52,
+    "r2_pkr": 0.99395,
+    "mape_percent": 4.279,
+    "log_change_mae": 0.03975,
+    "log_change_rmse": 0.1188,
+    "n": 6010,
+    "pinball": 0.018955,
+    "coverage_80": 0.8458,
+    "mean_range_width_percent": 13.62,
+    "median_range_width_percent": 10.38
+  },
+  "baseline_constant_range": {
+    "mae_pkr": 114.72,
+    "rmse_pkr": 770.07,
+    "r2_pkr": 0.99394,
+    "mape_percent": 4.264,
+    "log_change_mae": 0.03959,
+    "log_change_rmse": 0.11883,
+    "n": 6010,
+    "pinball": 0.019533,
+    "coverage_80": 0.7907,
+    "mean_range_width_percent": 8.93,
+    "median_range_width_percent": 8.93
+  },
+  "naive_baseline_repeat_reference_price": {
+    "mae_pkr": 114.72,
+    "rmse_pkr": 770.07,
+    "r2_pkr": 0.99394,
+    "mape_percent": 4.264,
+    "log_change_mae": 0.03959,
+    "log_change_rmse": 0.11883,
+    "n": 6010
+  },
+  "per_category_group": {
+    "Beauty & Personal Care": {
+      "mlp": {
+        "mae_pkr": 39.29,
+        "rmse_pkr": 141.25,
+        "r2_pkr": 0.97918,
+        "mape_percent": 4.246,
+        "log_change_mae": 0.0404,
+        "log_change_rmse": 0.11265,
+        "n": 669,
+        "pinball": 0.020083,
+        "coverage_80": 0.8535,
+        "mean_range_width_percent": 13.45,
+        "median_range_width_percent": 11.54
+      },
+      "baseline_constant_range": {
+        "mae_pkr": 39.17,
+        "rmse_pkr": 141.31,
+        "r2_pkr": 0.97916,
+        "mape_percent": 4.228,
+        "log_change_mae": 0.0402,
+        "log_change_rmse": 0.11264,
+        "n": 669,
+        "pinball": 0.020278,
+        "coverage_80": 0.7818,
+        "mean_range_width_percent": 8.93,
+        "median_range_width_percent": 8.93
+      }
+    },
+    "Clothing": {
+      "mlp": {
+        "mae_pkr": 75.4,
+        "rmse_pkr": 224.46,
+        "r2_pkr": 0.96245,
+        "mape_percent": 6.135,
+        "log_change_mae": 0.05569,
+        "log_change_rmse": 0.13708,
+        "n": 1665,
+        "pinball": 0.025242,
+        "coverage_80": 0.836,
+        "mean_range_width_percent": 19.22,
+        "median_range_width_percent": 27.59
+      },
+      "baseline_constant_range": {
+        "mae_pkr": 75.27,
+        "rmse_pkr": 224.73,
+        "r2_pkr": 0.96235,
+        "mape_percent": 6.123,
+        "log_change_mae": 0.05554,
+        "log_change_rmse": 0.13717,
+        "n": 1665,
+        "pinball": 0.025142,
+        "coverage_80": 0.7405,
+        "mean_range_width_percent": 8.93,
+        "median_range_width_percent": 8.93
+      }
+    },
+    "Electronics": {
+      "mlp": {
+        "mae_pkr": 314.44,
+        "rmse_pkr": 1458.37,
+        "r2_pkr": 0.99319,
+        "mape_percent": 4.709,
+        "log_change_mae": 0.04175,
+        "log_change_rmse": 0.12581,
+        "n": 1622,
+        "pinball": 0.019858,
+        "coverage_80": 0.7842,
+        "mean_range_width_percent": 11.36,
+        "median_range_width_percent": 10.32
+      },
+      "baseline_constant_range": {
+        "mae_pkr": 313.57,
+        "rmse_pkr": 1459.35,
+        "r2_pkr": 0.99318,
+        "mape_percent": 4.693,
+        "log_change_mae": 0.04158,
+        "log_change_rmse": 0.12582,
+        "n": 1622,
+        "pinball": 0.02105,
+        "coverage_80": 0.7577,
+        "mean_range_width_percent": 8.93,
+        "median_range_width_percent": 8.93
+      }
+    },
+    "Food & Beverage": {
+      "mlp": {
+        "mae_pkr": 6.98,
+        "rmse_pkr": 25.49,
+        "r2_pkr": 0.9993,
+        "mape_percent": 2.083,
+        "log_change_mae": 0.02222,
+        "log_change_rmse": 0.0973,
+        "n": 889,
+        "pinball": 0.01061,
+        "coverage_80": 0.8313,
+        "mean_range_width_percent": 5.11,
+        "median_range_width_percent": 0.71
+      },
+      "baseline_constant_range": {
+        "mae_pkr": 6.94,
+        "rmse_pkr": 25.5,
+        "r2_pkr": 0.9993,
+        "mape_percent": 2.074,
+        "log_change_mae": 0.02213,
+        "log_change_rmse": 0.09731,
+        "n": 889,
+        "pinball": 0.012058,
+        "coverage_80": 0.8448,
+        "mean_range_width_percent": 8.93,
+        "median_range_width_percent": 8.93
+      }
+    },
+    "Home & Living": {
+      "mlp": {
+        "mae_pkr": 33.43,
+        "rmse_pkr": 129.65,
+        "r2_pkr": 0.98327,
+        "mape_percent": 4.045,
+        "log_change_mae": 0.04026,
+        "log_change_rmse": 0.11345,
+        "n": 407,
+        "pinball": 0.020522,
+        "coverage_80": 0.8993,
+        "mean_range_width_percent": 18.24,
+        "median_range_width_percent": 27.02
+      },
+      "baseline_constant_range": {
+        "mae_pkr": 33.28,
+        "rmse_pkr": 129.78,
+        "r2_pkr": 0.98324,
+        "mape_percent": 4.024,
+        "log_change_mae": 0.04003,
+        "log_change_rmse": 0.11346,
+        "n": 407,
+        "pinball": 0.019692,
+        "coverage_80": 0.8182,
+        "mean_range_width_percent": 8.93,
+        "median_range_width_percent": 8.93
+      }
+    },
+    "Other": {
+      "mlp": {
+        "mae_pkr": 12.77,
+        "rmse_pkr": 78.93,
+        "r2_pkr": 0.98819,
+        "mape_percent": 2.01,
+        "log_change_mae": 0.02018,
+        "log_change_rmse": 0.0868,
+        "n": 758,
+        "pinball": 0.010833,
+        "coverage_80": 0.934,
+        "mean_range_width_percent": 9.25,
+        "median_range_width_percent": 3.01
+      },
+      "baseline_constant_range": {
+        "mae_pkr": 12.68,
+        "rmse_pkr": 78.9,
+        "r2_pkr": 0.9882,
+        "mape_percent": 1.99,
+        "log_change_mae": 0.01998,
+        "log_change_rmse": 0.0868,
+        "n": 758,
+        "pinball": 0.011994,
+        "coverage_80": 0.9011,
+        "mean_range_width_percent": 8.93,
+        "median_range_width_percent": 8.93
+      }
+    }
+  }
+}

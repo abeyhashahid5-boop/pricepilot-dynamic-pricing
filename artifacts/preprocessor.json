@@ -1,0 +1,51 @@
+{
+  "numeric_features": [
+    "ref_spread",
+    "log_ref_count",
+    "ref_gap_months",
+    "log_prev_units",
+    "prev_units_missing"
+  ],
+  "categorical_features": [
+    "category_group",
+    "month"
+  ],
+  "means": {
+    "ref_spread": 0.00993328489984571,
+    "log_ref_count": 1.2009514729568995,
+    "ref_gap_months": 1.7157470003185502,
+    "log_prev_units": 0.6662652670122436,
+    "prev_units_missing": 0.0
+  },
+  "stds": {
+    "ref_spread": 0.07655474595417441,
+    "log_ref_count": 0.7485426843122713,
+    "ref_gap_months": 1.4800835047621097,
+    "log_prev_units": 0.9130455118504588,
+    "prev_units_missing": 1.0
+  },
+  "vocab": {
+    "category_group": {
+      "Beauty & Personal Care": 1,
+      "Clothing": 2,
+      "Electronics": 3,
+      "Food & Beverage": 4,
+      "Home & Living": 5,
+      "Other": 6
+    },
+    "month": {
+      "1": 1,
+      "10": 2,
+      "11": 3,
+      "12": 4,
+      "2": 5,
+      "3": 6,
+      "4": 7,
+      "5": 8,
+      "6": 9,
+      "7": 10,
+      "8": 11,
+      "9": 12
+    }
+  }
+}

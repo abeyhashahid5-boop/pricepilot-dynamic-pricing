@@ -1,0 +1,36 @@
+{
+  "product_months_total": 104585,
+  "product_months_with_earlier_price": 40791,
+  "after_reference_gap_le_12_months": 40785,
+  "dropped_price_jumps_over_10x": 18,
+  "final_rows": 40767,
+  "unique_products": 20886,
+  "rows_per_split": {
+    "train": 28253,
+    "validation": 6504,
+    "test": 6010
+  },
+  "months_per_split": {
+    "train": [
+      "2016-08",
+      "2017-12"
+    ],
+    "validation": [
+      "2018-01",
+      "2018-04"
+    ],
+    "test": [
+      "2018-05",
+      "2018-08"
+    ]
+  },
+  "rows_per_category_group": {
+    "Clothing": 12351,
+    "Electronics": 9390,
+    "Food & Beverage": 5766,
+    "Other": 5395,
+    "Beauty & Personal Care": 5025,
+    "Home & Living": 2840
+  },
+  "share_price_unchanged": 0.7707
+}

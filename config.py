@@ -20,9 +20,10 @@ ARTIFACTS_DIR = BASE_DIR / "artifacts"  # trained model + preprocessing files (c
 REPORTS_DIR = BASE_DIR / "reports"      # experiment tables, metrics, figures (committed)
 FIGURES_DIR = REPORTS_DIR / "figures"
 
-# The frontend (index.html, app.js, styles.css) sits one folder above this
-# backend folder when the backend is placed inside the frontend repository.
-FRONTEND_DIR = BASE_DIR.parent
+# The frontend (index.html, app.js, styles.css) is either in the same folder
+# as these backend files (everything in the repository's main folder) or one
+# folder above (backend placed in a "backend" subfolder). Both layouts work.
+FRONTEND_DIR = BASE_DIR if (BASE_DIR / "index.html").exists() else BASE_DIR.parent
 
 CLEAN_ORDERS_FILE = INTERIM_DIR / "clean_orders.csv.gz"
 CLEANING_REPORT_FILE = REPORTS_DIR / "cleaning_report.json"
