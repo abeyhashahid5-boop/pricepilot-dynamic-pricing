@@ -28,6 +28,8 @@
     regular: el("regularPrice"),
     cost: el("unitCost"),
     demand: el("baseDemand"),
+    sales: el("sales"),
+    products: el("products"),
     season: el("season"),
     demandLevel: el("demand"),
     marketing: el("marketing"),
@@ -36,6 +38,8 @@
     regular: fields.regular.value,
     cost: fields.cost.value,
     demand: fields.demand.value,
+    sales: fields.sales.value,
+    products: fields.products.value,
   };
   let qTable = Array.from({ length: STATE_COUNT }, () => Array(ACTIONS.length).fill(0));
   let trained = false;
@@ -46,7 +50,9 @@
     return {
       regular: Number(fields.regular.value),
       cost: Number(fields.cost.value),
-      baseDemand: Number(fields.demand.value),
+      baseDemand: (Number(fields.demand.value) * 0.6) + (Number(fields.sales.value) * 0.4),
+      sales: Number(fields.sales.value),
+      products: Number(fields.products.value),
       season: Number(fields.season.value),
       demand: Number(fields.demandLevel.value),
       marketing: Number(fields.marketing.value),
@@ -57,8 +63,10 @@
     const config = settings();
     const inputsValid = Number.isFinite(config.regular) && config.regular > 0
       && Number.isFinite(config.cost) && config.cost >= 0
-      && Number.isFinite(config.baseDemand) && config.baseDemand > 0;
-    if (!inputsValid) return "Enter a positive regular price and base demand, and a non-negative unit cost.";
+      && Number.isFinite(config.baseDemand) && config.baseDemand > 0
+      && Number.isFinite(config.sales) && config.sales >= 0
+      && Number.isFinite(config.products) && Number.isInteger(config.products) && config.products >= 1;
+    if (!inputsValid) return "Enter a valid price, cost, demand, sales and a whole-number product count (at least 1).";
     const minAllowed = Math.max(config.regular * 0.8, config.cost + 0.01);
     if (minAllowed > config.regular * 1.2) return "Unit cost is too high: no price can satisfy both the cost and 120% price limit.";
     return "";
@@ -98,7 +106,7 @@
     const elasticity = 1.7;
     const units = config.baseDemand * DEMAND_FACTORS[demand] * SEASONS[season].factor
       * MARKETING_FACTORS[marketing] * Math.pow(relativePrice, -elasticity) * randomFactor;
-    return Math.max(0, Math.round(units));
+    return Math.max(0, Math.round(units * config.products));
   }
 
   function expectedProfit(config, demand, season, marketing, priceIndex) {
@@ -168,11 +176,11 @@
   }
 
   function formatMoney(value, digits = 2) {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value);
+    return `Rs. ${new Intl.NumberFormat("en-PK", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value)}`;
   }
 
   function contextLabel(demand = Number(fields.demandLevel.value), marketing = Number(fields.marketing.value), season = Number(fields.season.value)) {
-    return `${DEMAND_LEVELS[demand]} demand · ${SEASONS[season].name} · Marketing ${marketing ? "on" : "off"}`;
+    return `${DEMAND_LEVELS[demand]} demand · ${settings().products} products · ${SEASONS[season].name} · Marketing ${marketing ? "on" : "off"}`;
   }
 
   function currentRecommendation() {
@@ -333,9 +341,13 @@
   function drawChart() {
     const svg = el("profitChart");
     const w = 640, h = 166, left = 5, right = 635, top = 8, bottom = 153;
+    const chartMax = Math.max(1000, Math.ceil(Math.max(0, ...episode.history.map((item) => item.profit)) / 1000) * 1000);
+    el("chartY1").textContent = formatMoney(chartMax, 0);
+    el("chartY2").textContent = formatMoney(chartMax * 2 / 3, 0);
+    el("chartY3").textContent = formatMoney(chartMax / 3, 0);
     const points = episode.history.map((item, index) => {
       const x = episode.history.length < 2 ? left + 18 : left + 18 + index * ((right - left - 36) / (EPISODE_WEEKS - 1));
-      return { x, y: bottom - Math.max(0, Math.min(item.profit, 700)) / 700 * (bottom - top) };
+      return { x, y: bottom - Math.max(0, Math.min(item.profit, chartMax)) / chartMax * (bottom - top) };
     });
     const line = points.map((point) => `${point.x},${point.y}`).join(" ");
     const area = points.length ? `${points[0].x},${bottom} ${line} ${points[points.length - 1].x},${bottom}` : "";
@@ -400,10 +412,10 @@
   el("resetButton").addEventListener("click", () => resetEpisode(false));
   for (const input of Object.values(fields)) {
     input.addEventListener("change", () => {
-      if (input === fields.regular || input === fields.cost || input === fields.demand) {
+      if (input === fields.regular || input === fields.cost || input === fields.demand || input === fields.sales || input === fields.products) {
         const issue = validateSettings();
         if (issue) {
-          input.value = lastValidCoreInputs[input === fields.regular ? "regular" : input === fields.cost ? "cost" : "demand"];
+          input.value = lastValidCoreInputs[input === fields.regular ? "regular" : input === fields.cost ? "cost" : input === fields.demand ? "demand" : input === fields.sales ? "sales" : "products"];
           toast(issue);
           return;
         }
@@ -411,6 +423,8 @@
           regular: fields.regular.value,
           cost: fields.cost.value,
           demand: fields.demand.value,
+          sales: fields.sales.value,
+          products: fields.products.value,
         };
         qTable = Array.from({ length: STATE_COUNT }, () => Array(ACTIONS.length).fill(0));
         trained = false;

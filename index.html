@@ -66,14 +66,14 @@
 
         <section class="kpi-grid" aria-label="Current performance">
           <article class="kpi-card">
-            <div class="kpi-top"><span>CUMULATIVE PROFIT</span><span class="kpi-icon green-icon">$</span></div>
-            <div class="kpi-value" id="profitValue">$0</div>
+            <div class="kpi-top"><span>CUMULATIVE PROFIT</span><span class="kpi-icon green-icon">₨</span></div>
+            <div class="kpi-value" id="profitValue">Rs. 0</div>
             <div class="kpi-foot"><span class="muted">12-week episode</span><span class="mini-tag" id="profitDelta">Start fresh</span></div>
           </article>
           <article class="kpi-card">
             <div class="kpi-top"><span>ACTIVE PRICE</span><span class="kpi-icon blue-icon">↗</span></div>
-            <div class="kpi-value" id="priceValue">$20.00</div>
-            <div class="kpi-foot"><span class="muted">Regular price <b id="regularPriceLabel">$20.00</b></span><span class="price-position" id="pricePosition">100% of regular</span></div>
+            <div class="kpi-value" id="priceValue">Rs. 2,000.00</div>
+            <div class="kpi-foot"><span class="muted">Regular price <b id="regularPriceLabel">Rs. 2,000.00</b></span><span class="price-position" id="pricePosition">100% of regular</span></div>
           </article>
           <article class="kpi-card">
             <div class="kpi-top"><span>LAST WEEK'S UNITS</span><span class="kpi-icon amber-icon">▤</span></div>
@@ -94,11 +94,11 @@
               <div class="chart-legend"><span><i class="legend-line"></i> Weekly profit</span><span class="legend-period">12-week episode</span></div>
             </div>
             <div class="chart-wrap">
-              <div class="chart-y-labels"><span>$600</span><span>$400</span><span>$200</span><span>$0</span></div>
+              <div class="chart-y-labels"><span id="chartY1">Rs. 6,000</span><span id="chartY2">Rs. 4,000</span><span id="chartY3">Rs. 2,000</span><span>Rs. 0</span></div>
               <svg id="profitChart" viewBox="0 0 640 190" role="img" aria-label="Chart of weekly profit"></svg>
               <div class="chart-x-labels"><span>Wk 1</span><span>Wk 3</span><span>Wk 6</span><span>Wk 9</span><span>Wk 12</span></div>
             </div>
-            <div class="chart-summary"><span class="summary-dot"></span><span id="chartSummary">Simulate a week to start tracking profit.</span><span class="chart-range">USD · weekly</span></div>
+            <div class="chart-summary"><span class="summary-dot"></span><span id="chartSummary">Simulate a week to start tracking profit.</span><span class="chart-range">PKR · weekly</span></div>
           </section>
 
           <section class="panel recommendation-panel" id="simulator">
@@ -126,14 +126,16 @@
               <button class="reset-button" id="resetButton" title="Reset episode">↻ <span>Reset</span></button>
             </div>
             <div class="settings-grid">
-              <label class="field"><span>Regular price</span><div class="input-wrap"><span class="input-prefix">$</span><input id="regularPrice" type="number" min="0.05" step="0.05" value="20" /></div></label>
-              <label class="field"><span>Unit cost</span><div class="input-wrap"><span class="input-prefix">$</span><input id="unitCost" type="number" min="0" step="0.05" value="11" /></div></label>
-              <label class="field"><span>Base weekly demand</span><div class="input-wrap"><input id="baseDemand" type="number" min="1" step="1" value="80" /><span class="input-suffix">units</span></div></label>
+              <label class="field"><span>Regular selling price (PKR)</span><div class="input-wrap"><span class="input-prefix">Rs.</span><input id="regularPrice" type="number" min="1" step="10" value="2000" /></div></label>
+              <label class="field"><span>Cost per product (PKR)</span><div class="input-wrap"><span class="input-prefix">Rs.</span><input id="unitCost" type="number" min="0" step="10" value="1100" /></div></label>
+              <label class="field"><span>Demand per product / week</span><div class="input-wrap"><input id="baseDemand" type="number" min="1" step="1" value="80" /><span class="input-suffix">units</span></div></label>
+              <label class="field"><span>Sales per product (last week)</span><div class="input-wrap"><input id="sales" type="number" min="0" step="1" value="65" /><span class="input-suffix">units</span></div></label>
+              <label class="field"><span>Number of products</span><div class="input-wrap"><input id="products" type="number" min="1" step="1" value="5" /><span class="input-suffix">products</span></div></label>
               <label class="field"><span>Season</span><select id="season"><option value="0">Winter</option><option value="1" selected>Spring</option><option value="2">Summer</option><option value="3">Fall</option></select></label>
               <label class="field"><span>Demand level</span><select id="demand"><option value="0">Low</option><option value="1" selected>Medium</option><option value="2">High</option></select></label>
               <label class="field"><span>Marketing</span><select id="marketing"><option value="0" selected>Off</option><option value="1">On</option></select></label>
             </div>
-            <div class="setting-hint"><span class="hint-bulb">✳</span> Inputs shape the synthetic demand model. Higher prices reduce demand; marketing and seasonality can lift it.</div>
+            <div class="setting-hint"><span class="hint-bulb">✳</span> Enter your weekly demand, last week’s sales and product count. The model uses these inputs to estimate total sales and profit across your product range.</div>
           </section>
 
           <section class="panel safety-panel" id="safety">
