@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.csv
+*.zip
+*.keras
+*.h5
+*.joblib
+*.json
+.env
+venv/
+.venv/
