@@ -1,11 +1,12 @@
+# Python
 __pycache__/
-*.py[cod]
-*.csv
-*.zip
-*.keras
-*.h5
-*.joblib
-*.json
-.env
-venv/
+*.pyc
 .venv/
+venv/
+.pytest_cache/
+
+# Raw and intermediate data (large / third-party). The processed training
+# table, trained model and reports ARE committed.
+data/raw/*
+!data/raw/README.md
+data/interim/

@@ -1,142 +1,115 @@
-from __future__ import annotations
+"""
+Step 1 - Data cleaning.
 
+Reads the raw "Pakistan's Largest E-Commerce Dataset" (Kaggle, Zeeshan-ul-hassan
+Usmani) and keeps only order lines that can be trusted as real market
+transactions. Every removal is counted and written to
+reports/cleaning_report.json so the cleaning can be explained in the report.
+
+Run:
+    python data_cleaning.py                 # looks inside data/raw/
+    python data_cleaning.py path/to/file    # or give the CSV / zip path
+"""
+import json
+import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
-import numpy as np
+
 import pandas as pd
 
-
-def inspect_csv_columns(csv_path: str | Path, sample_rows: int = 5) -> Dict[str, object]:
-    """Inspect real columns, dtypes, and sample rows without guessing schema."""
-    path = Path(csv_path)
-    if not path.exists():
-        raise FileNotFoundError(f"Dataset not found at: {path}")
-
-    sample_df = pd.read_csv(path, nrows=sample_rows, low_memory=False)
-    full_header = list(pd.read_csv(path, nrows=0).columns)
-    return {
-        "file_path": str(path),
-        "column_count": len(full_header),
-        "columns": full_header,
-        "dtypes": sample_df.dtypes.astype(str).to_dict(),
-        "sample_rows": sample_df.to_dict(orient="records"),
-    }
+import config
 
 
-def _find_first_matching_column(columns: List[str], candidates: List[str]) -> Optional[str]:
-    lower_map = {c.lower().strip(): c for c in columns}
-    for cand in candidates:
-        if cand.lower() in lower_map:
-            return lower_map[cand.lower()]
-    for col in columns:
-        col_l = col.lower()
-        for cand in candidates:
-            if cand.lower() in col_l:
-                return col
-    return None
+def find_raw_file(explicit_path=None):
+    """Return the path of the raw dataset (CSV or the Kaggle zip)."""
+    if explicit_path:
+        path = Path(explicit_path)
+        if not path.exists():
+            raise FileNotFoundError(f"Raw data file not found: {path}")
+        return path
+    for name in config.RAW_FILE_CANDIDATES:
+        candidate = config.RAW_DIR / name
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(
+        "Raw dataset not found. Download it from "
+        "https://www.kaggle.com/datasets/zusmani/pakistans-largest-ecommerce-dataset "
+        f"and place the zip or CSV in {config.RAW_DIR}"
+    )
 
 
-def detect_schema_mapping(columns: List[str]) -> Dict[str, Optional[str]]:
-    """Map real dataset columns to canonical internal names when present."""
-    return {
-        "date_col": _find_first_matching_column(
-            columns, ["created_at", "order_date", "date", "invoice_date", "timestamp"]
-        ),
-        "price_col": _find_first_matching_column(
-            columns, ["price", "unit_price", "selling_price", "item_price", "grand_total"]
-        ),
-        "qty_col": _find_first_matching_column(
-            columns, ["qty_ordered", "quantity", "qty", "units_sold", "count"]
-        ),
-        "category_col": _find_first_matching_column(
-            columns, ["category_name_1", "category", "main_category", "cat"]
-        ),
-        "sku_col": _find_first_matching_column(
-            columns, ["sku", "item_id", "product_id", "id"]
-        ),
-        "name_col": _find_first_matching_column(
-            columns, ["product_name", "name", "title", "item_name"]
-        ),
-        "status_col": _find_first_matching_column(
-            columns, ["status", "order_status", "state"]
-        ),
-        "city_col": _find_first_matching_column(
-            columns, ["city", "shipping_city", "region", "province"]
-        ),
-    }
+def load_raw(path):
+    """Load only the columns the pipeline uses. pandas reads zip files directly."""
+    df = pd.read_csv(path, usecols=config.RAW_COLUMNS, low_memory=False)
+    return df
 
 
-def clean_ecommerce_data(
-    csv_path: str | Path,
-    max_rows: Optional[int] = None,
-) -> Tuple[pd.DataFrame, Dict[str, Optional[str]]]:
-    """Load and clean raw Pakistani e-commerce transactions without fabricating values."""
-    df = pd.read_csv(csv_path, nrows=max_rows, low_memory=False)
-    df.columns = [str(c).strip() for c in df.columns]
-    mapping = detect_schema_mapping(list(df.columns))
+def clean_orders(df):
+    """Apply the cleaning rules and return (clean_df, report_dict)."""
+    report = {"raw_rows_including_blank": int(len(df))}
 
-    price_col = mapping["price_col"]
-    if not price_col:
-        raise ValueError(
-            f"Could not detect a price column automatically. Available columns: {list(df.columns)}"
-        )
+    # 1. The Excel export contains ~464k completely blank rows at the bottom.
+    df = df.dropna(how="all")
+    report["after_dropping_blank_rows"] = int(len(df))
 
-    status_col = mapping["status_col"]
-    if status_col and status_col in df.columns:
-        bad_statuses = {"cancel", "canceled", "cancelled", "refund", "refunded", "return", "returned", "fraud"}
-        status_series = df[status_col].astype(str).str.strip().str.lower()
-        df = df[~status_series.isin(bad_statuses)].copy()
+    # 2. Tidy text columns.
+    df = df.copy()
+    df["status"] = df["status"].astype("string").str.strip().str.lower()
+    df["sku"] = df["sku"].astype("string").str.strip()
+    df["category_name_1"] = df["category_name_1"].astype("string").str.strip()
 
-    if df[price_col].dtype == object:
-        cleaned_price = (
-            df[price_col]
-            .astype(str)
-            .str.replace(r"[^\d.]", "", regex=True)
-            .replace("", np.nan)
-        )
-        df[price_col] = pd.to_numeric(cleaned_price, errors="coerce")
-    else:
-        df[price_col] = pd.to_numeric(df[price_col], errors="coerce")
+    # 3. Keep completed / delivered orders only.
+    df = df[df["status"].isin(config.COMPLETED_STATUSES)]
+    report["after_keeping_completed_statuses"] = int(len(df))
+    report["completed_statuses_used"] = config.COMPLETED_STATUSES
 
-    df = df.dropna(subset=[price_col]).copy()
-    df = df[df[price_col] > 0].copy()
+    # 4. A price observation needs a product id, a positive price and a quantity.
+    df = df[df["sku"].notna() & (df["sku"] != "")]
+    df = df[(df["price"] > 0) & (df["qty_ordered"] > 0)]
+    report["after_valid_sku_price_qty"] = int(len(df))
 
-    if len(df) > 100:
-        low_q = df[price_col].quantile(0.005)
-        high_q = df[price_col].quantile(0.995)
-        df = df[(df[price_col] >= low_q) & (df[price_col] <= high_q)].copy()
+    # 5. Dates are stored as month/day/year text.
+    df["order_date"] = pd.to_datetime(df["created_at"], format="%m/%d/%Y", errors="coerce")
+    report["unparseable_dates_dropped"] = int(df["order_date"].isna().sum())
+    df = df[df["order_date"].notna()]
 
-    date_col = mapping["date_col"]
-    if date_col and date_col in df.columns:
-        df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
-        df = df.dropna(subset=[date_col]).copy()
-        df = df.sort_values(date_col).reset_index(drop=True)
-    else:
-        df = df.reset_index(drop=True)
+    # 6. Category "\N" or empty means unknown. Those rows cannot be mapped to a
+    #    frontend category, so they are dropped.
+    known = df["category_name_1"].isin(list(config.DATASET_TO_GROUP.keys()))
+    report["unknown_category_rows_dropped"] = int((~known).sum())
+    df = df[known]
 
-    qty_col = mapping["qty_col"]
-    if qty_col and qty_col in df.columns:
-        df[qty_col] = pd.to_numeric(df[qty_col], errors="coerce").fillna(1.0)
-        df[qty_col] = df[qty_col].clip(lower=1.0)
-    else:
-        qty_col = "_unit_count"
-        df[qty_col] = 1.0
-        mapping["qty_col"] = qty_col
+    # 7. Each order line should appear once.
+    before = len(df)
+    df = df.drop_duplicates(subset=["item_id"])
+    report["duplicate_item_ids_dropped"] = int(before - len(df))
 
-    cat_col = mapping["category_col"]
-    if cat_col and cat_col in df.columns:
-        df[cat_col] = df[cat_col].astype(str).str.strip().replace({"": "Unknown", "nan": "Unknown"}).fillna("Unknown")
-    else:
-        cat_col = "_category"
-        df[cat_col] = "General Retail"
-        mapping["category_col"] = cat_col
+    df = df.rename(columns={"category_name_1": "category"})
+    df["category_group"] = df["category"].map(config.DATASET_TO_GROUP)
+    df = df[["item_id", "order_date", "sku", "category", "category_group",
+             "price", "qty_ordered", "status"]].sort_values(["order_date", "item_id"])
 
-    city_col = mapping["city_col"]
-    if city_col and city_col in df.columns:
-        df[city_col] = df[city_col].astype(str).str.strip().replace({"": "Pakistan", "nan": "Pakistan"}).fillna("Pakistan")
-    else:
-        city_col = "_city"
-        df[city_col] = "Pakistan"
-        mapping["city_col"] = city_col
+    report["final_rows"] = int(len(df))
+    report["unique_products"] = int(df["sku"].nunique())
+    report["date_range"] = [str(df["order_date"].min().date()), str(df["order_date"].max().date())]
+    report["rows_per_category_group"] = {k: int(v) for k, v in df["category_group"].value_counts().items()}
+    return df.reset_index(drop=True), report
 
-    return df, mapping
+
+def main(explicit_path=None):
+    raw_path = find_raw_file(explicit_path)
+    print(f"Reading raw data from: {raw_path}")
+    raw = load_raw(raw_path)
+    clean, report = clean_orders(raw)
+    report["source_file"] = raw_path.name
+
+    config.INTERIM_DIR.mkdir(parents=True, exist_ok=True)
+    config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    clean.to_csv(config.CLEAN_ORDERS_FILE, index=False, compression="gzip")
+    config.CLEANING_REPORT_FILE.write_text(json.dumps(report, indent=2))
+
+    print(json.dumps(report, indent=2))
+    print(f"Saved cleaned order lines -> {config.CLEAN_ORDERS_FILE}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

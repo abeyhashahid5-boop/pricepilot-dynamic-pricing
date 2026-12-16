@@ -1,132 +1,126 @@
-from __future__ import annotations
+"""
+Step 3 - Preprocessing shared by training AND prediction.
 
-from dataclasses import dataclass
-from typing import Dict, List, Tuple
-import joblib
+The same functions turn a training row or an API request into model inputs,
+so the numbers the model sees in production are encoded exactly as they were
+during training. The fitted settings (means, standard deviations and category
+vocabularies) are saved to artifacts/preprocessor.json.
+"""
+import json
+
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+import config
+
+BINARY_FEATURES = {"prev_units_missing"}   # left as 0/1, not standardised
 
 
-NUMERIC_FEATURES: List[str] = [
-    "historical_price",
-    "average_competitor_price",
-    "competitor_count",
-    "previous_period_sales",
-    "price_spread_ratio",
-    "log_previous_sales",
-    "month",
-]
+def make_feature_frame(df):
+    """
+    Compute the model features from the raw columns.
 
-CATEGORICAL_FEATURES: List[str] = [
-    "category",
-    "city",
-    "seasonality",
-]
+    Expected columns: ref_median_price, ref_min_price, ref_max_price,
+    ref_order_count, ref_gap_months, prev_month_units (may be NaN = unknown),
+    category_group, month.
+    """
+    out = pd.DataFrame(index=df.index)
+    ref_min = df["ref_min_price"].astype(float)
+    ref_max = df["ref_max_price"].astype(float)
 
+    out["ref_spread"] = np.log(ref_max / ref_min)
+    out["log_ref_count"] = np.log1p(df["ref_order_count"].astype(float))
+    out["ref_gap_months"] = df["ref_gap_months"].astype(float).clip(1, config.MAX_GAP_MONTHS)
 
-@dataclass
-class PreparedSplits:
-    X_train: np.ndarray
-    y_train: np.ndarray
-    X_val: np.ndarray
-    y_val: np.ndarray
-    X_test: np.ndarray
-    y_test: np.ndarray
-    preprocessor: ColumnTransformer
-    feature_names: List[str]
-    split_dates: Dict[str, str]
+    units = pd.to_numeric(df["prev_month_units"], errors="coerce")
+    out["prev_units_missing"] = units.isna().astype(float)
+    out["log_prev_units"] = np.log1p(units.fillna(0.0).clip(lower=0))
+
+    out["category_group"] = df["category_group"].astype(str)
+    out["month"] = df["month"].astype(int).astype(str)
+    return out
 
 
-def chronological_split(
-    df: pd.DataFrame,
-    target_col: str,
-    train_frac: float = 0.70,
-    val_frac: float = 0.15,
-) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, Dict[str, str]]:
-    """Split dataset chronologically without shuffling future into past."""
-    ordered = df.sort_values("observation_date").reset_index(drop=True)
-    n = len(ordered)
-    if n < 20:
-        raise ValueError(f"Not enough aggregated observations ({n}) to form train/val/test splits.")
-
-    train_end = max(1, int(n * train_frac))
-    val_end = max(train_end + 1, int(n * (train_frac + val_frac)))
-    val_end = min(val_end, n - 1)
-
-    train_df = ordered.iloc[:train_end].copy()
-    val_df = ordered.iloc[train_end:val_end].copy()
-    test_df = ordered.iloc[val_end:].copy()
-
-    split_dates = {
-        "train_start": str(pd.to_datetime(train_df["observation_date"]).min().date()),
-        "train_end": str(pd.to_datetime(train_df["observation_date"]).max().date()),
-        "val_start": str(pd.to_datetime(val_df["observation_date"]).min().date()),
-        "val_end": str(pd.to_datetime(val_df["observation_date"]).max().date()),
-        "test_start": str(pd.to_datetime(test_df["observation_date"]).min().date()),
-        "test_end": str(pd.to_datetime(test_df["observation_date"]).max().date()),
-    }
-    return train_df, val_df, test_df, split_dates
+def mask_sales_history(feature_frame, rate, seed=config.SEED):
+    """Hide last month's sales for a random share of rows (training only)."""
+    masked = feature_frame.copy()
+    rng = np.random.default_rng(seed)
+    hide = rng.random(len(masked)) < rate
+    masked.loc[hide, "log_prev_units"] = 0.0
+    masked.loc[hide, "prev_units_missing"] = 1.0
+    return masked
 
 
-def build_preprocessor() -> ColumnTransformer:
-    numeric_pipe = Pipeline(
-        steps=[
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler()),
-        ]
-    )
-    categorical_pipe = Pipeline(
-        steps=[
-            ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("ohe", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
-        ]
-    )
-    return ColumnTransformer(
-        transformers=[
-            ("num", numeric_pipe, NUMERIC_FEATURES),
-            ("cat", categorical_pipe, CATEGORICAL_FEATURES),
-        ],
-        remainder="drop",
-    )
+class Preprocessor:
+    """Standardises numeric features and maps categories to integer ids."""
+
+    def __init__(self, numeric_features=None, categorical_features=None):
+        self.numeric_features = list(numeric_features or config.NUMERIC_FEATURES)
+        self.categorical_features = list(categorical_features or config.CATEGORICAL_FEATURES)
+        self.means, self.stds, self.vocab = {}, {}, {}
+
+    # -- fitting ---------------------------------------------------------
+    def fit(self, feature_frame):
+        for col in self.numeric_features:
+            if col in BINARY_FEATURES:
+                self.means[col], self.stds[col] = 0.0, 1.0
+                continue
+            mean = float(feature_frame[col].mean())
+            std = float(feature_frame[col].std())
+            self.means[col] = mean
+            self.stds[col] = std if std > 1e-8 else 1.0
+        for col in self.categorical_features:
+            # id 0 is reserved for values never seen in training ("unknown")
+            values = sorted(feature_frame[col].astype(str).unique())
+            self.vocab[col] = {value: i + 1 for i, value in enumerate(values)}
+        return self
+
+    # -- transforming ----------------------------------------------------
+    def transform(self, feature_frame):
+        numeric = np.column_stack([
+            (feature_frame[col].to_numpy(dtype=float) - self.means[col]) / self.stds[col]
+            for col in self.numeric_features
+        ]).astype("float32")
+        inputs = {"numeric": numeric}
+        for col in self.categorical_features:
+            mapping = self.vocab[col]
+            ids = feature_frame[col].astype(str).map(lambda v: mapping.get(v, 0))
+            inputs[col] = ids.to_numpy(dtype="int32").reshape(-1, 1)
+        return inputs
+
+    def vocab_sizes(self):
+        """Embedding input sizes (+1 for the unknown id 0)."""
+        return {col: len(v) + 1 for col, v in self.vocab.items()}
+
+    # -- saving / loading ------------------------------------------------
+    def to_dict(self):
+        return {
+            "numeric_features": self.numeric_features,
+            "categorical_features": self.categorical_features,
+            "means": self.means,
+            "stds": self.stds,
+            "vocab": self.vocab,
+        }
+
+    def save(self, path=config.PREPROCESSOR_FILE):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(self.to_dict(), indent=2))
+
+    @classmethod
+    def load(cls, path=config.PREPROCESSOR_FILE):
+        data = json.loads(path.read_text())
+        obj = cls(data["numeric_features"], data["categorical_features"])
+        obj.means, obj.stds, obj.vocab = data["means"], data["stds"], data["vocab"]
+        return obj
 
 
-def prepare_model_matrices(
-    df: pd.DataFrame,
-    target_col: str,
-) -> PreparedSplits:
-    train_df, val_df, test_df, split_dates = chronological_split(df, target_col=target_col)
-
-    preprocessor = build_preprocessor()
-    X_train = preprocessor.fit_transform(train_df[NUMERIC_FEATURES + CATEGORICAL_FEATURES]).astype(np.float32)
-    X_val = preprocessor.transform(val_df[NUMERIC_FEATURES + CATEGORICAL_FEATURES]).astype(np.float32)
-    X_test = preprocessor.transform(test_df[NUMERIC_FEATURES + CATEGORICAL_FEATURES]).astype(np.float32)
-
-    y_train = train_df[target_col].to_numpy(dtype=np.float32)
-    y_val = val_df[target_col].to_numpy(dtype=np.float32)
-    y_test = test_df[target_col].to_numpy(dtype=np.float32)
-
-    feature_names = list(preprocessor.get_feature_names_out())
-
-    return PreparedSplits(
-        X_train=X_train,
-        y_train=y_train,
-        X_val=X_val,
-        y_val=y_val,
-        X_test=X_test,
-        y_test=y_test,
-        preprocessor=preprocessor,
-        feature_names=feature_names,
-        split_dates=split_dates,
-    )
+def load_training_table(path=config.TRAINING_DATA_FILE):
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found. Run `python feature_engineering.py` first.")
+    return pd.read_csv(path)
 
 
-def save_preprocessor(preprocessor: ColumnTransformer, path: str) -> None:
-    joblib.dump(preprocessor, path)
-
-
-def load_preprocessor(path: str) -> ColumnTransformer:
-    return joblib.load(path)
+def split_table(table):
+    return (table[table["split"] == "train"].reset_index(drop=True),
+            table[table["split"] == "validation"].reset_index(drop=True),
+            table[table["split"] == "test"].reset_index(drop=True))
