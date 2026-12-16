@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f5" />
+    <link rel="icon" href="data:," />
+    <title>PricePilot | Dynamic pricing lab</title>
+    <link rel="stylesheet" href="styles.css?v=2" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="PricePilot home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M5 23.5 12.2 16l5 4.5L27 8.5M20.5 8.5H27V15" /></svg>
+          </span>
+          <span>pricepilot<span class="brand-dot">.</span></span>
+        </a>
+
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            Overview
+          </a>
+          <a class="nav-link" href="#simulator">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/><circle cx="7" cy="15" r="1"/><circle cx="11" cy="11" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="20" cy="6" r="1"/></svg>
+            Simulator
+          </a>
+          <a class="nav-link" href="#safety">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            Safety & approvals
+          </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-note">
+          <span class="note-icon">i</span>
+          <div><strong>Simulation mode</strong><p>Recommendations use a configurable demand model, not live sales data.</p></div>
+        </div>
+        <div class="profile">
+          <div class="avatar">SM</div>
+          <div class="profile-copy"><strong>Store manager</strong><span>Local workspace</span></div>
+          <span class="profile-menu">···</span>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumb">Workspace <span>/</span> <strong>Pricing overview</strong></div>
+          <div class="topbar-right">
+            <span class="live-pill"><i></i> SIMULATION</span>
+            <button class="icon-button" aria-label="Help" title="Prototype help">?</button>
+          </div>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> REINFORCEMENT LEARNING · Q-LEARNING</div>
+            <h1>Pricing overview</h1>
+            <p class="page-subtitle">A safer way to find the price that works for your next week.</p>
+          </div>
+          <div class="heading-actions"><button class="button button-outline" id="trainButton">↻ <span>Retrain agent</span></button><div class="week-chip"><span class="week-dot"></span><span id="weekLabel">Week 1 of 12</span><span class="chip-divider"></span><span id="seasonLabel">Spring</span></div></div>
+        </section>
+
+        <section class="kpi-grid" aria-label="Current performance">
+          <article class="kpi-card">
+            <div class="kpi-top"><span>CUMULATIVE PROFIT</span><span class="kpi-icon green-icon">$</span></div>
+            <div class="kpi-value" id="profitValue">$0</div>
+            <div class="kpi-foot"><span class="muted">12-week episode</span><span class="mini-tag" id="profitDelta">Start fresh</span></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top"><span>ACTIVE PRICE</span><span class="kpi-icon blue-icon">↗</span></div>
+            <div class="kpi-value" id="priceValue">$20.00</div>
+            <div class="kpi-foot"><span class="muted">Regular price <b id="regularPriceLabel">$20.00</b></span><span class="price-position" id="pricePosition">100% of regular</span></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top"><span>LAST WEEK'S UNITS</span><span class="kpi-icon amber-icon">▤</span></div>
+            <div class="kpi-value" id="unitsValue">—</div>
+            <div class="kpi-foot"><span class="muted">Estimated demand</span><span class="muted" id="demandLabel">Medium demand</span></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top"><span>MODEL STATUS</span><span class="kpi-icon purple-icon">⌁</span></div>
+            <div class="kpi-value status-value" id="modelStatus">Ready to learn</div>
+            <div class="kpi-foot"><span class="muted" id="trainingMeta">Q-table · 216 states</span><span class="model-indicator"><i></i> <span id="trainingBadge">Untrained</span></span></div>
+          </article>
+        </section>
+
+        <div class="content-grid">
+          <section class="panel performance-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">PERFORMANCE</div><h2>Profit over time</h2></div>
+              <div class="chart-legend"><span><i class="legend-line"></i> Weekly profit</span><span class="legend-period">12-week episode</span></div>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-y-labels"><span>$600</span><span>$400</span><span>$200</span><span>$0</span></div>
+              <svg id="profitChart" viewBox="0 0 640 190" role="img" aria-label="Chart of weekly profit"></svg>
+              <div class="chart-x-labels"><span>Wk 1</span><span>Wk 3</span><span>Wk 6</span><span>Wk 9</span><span>Wk 12</span></div>
+            </div>
+            <div class="chart-summary"><span class="summary-dot"></span><span id="chartSummary">Simulate a week to start tracking profit.</span><span class="chart-range">USD · weekly</span></div>
+          </section>
+
+          <section class="panel recommendation-panel" id="simulator">
+            <div class="panel-heading">
+              <div><div class="section-kicker">AGENT RECOMMENDATION</div><h2>Next best move</h2></div>
+              <span class="agent-mark" aria-label="AI agent">AI</span>
+            </div>
+            <div class="recommendation-body" id="recommendationBody">
+              <div class="empty-state-icon">↗</div>
+              <h3>Train your pricing agent</h3>
+              <p>Run a quick 12-week simulation so the Q-learning agent can explore price actions and estimate long-term profit.</p>
+            </div>
+            <div class="recommendation-actions">
+              <button class="button button-primary" id="recommendButton" disabled>Get recommendation <span>→</span></button>
+              <button class="text-button" id="simulateCurrentButton">Simulate at current price</button>
+            </div>
+            <div class="approval-inline hidden" id="approvalInline"></div>
+          </section>
+        </div>
+
+        <div class="lower-grid">
+          <section class="panel settings-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">SIMULATION INPUTS</div><h2>Set the shop's situation</h2></div>
+              <button class="reset-button" id="resetButton" title="Reset episode">↻ <span>Reset</span></button>
+            </div>
+            <div class="settings-grid">
+              <label class="field"><span>Regular price</span><div class="input-wrap"><span class="input-prefix">$</span><input id="regularPrice" type="number" min="0.05" step="0.05" value="20" /></div></label>
+              <label class="field"><span>Unit cost</span><div class="input-wrap"><span class="input-prefix">$</span><input id="unitCost" type="number" min="0" step="0.05" value="11" /></div></label>
+              <label class="field"><span>Base weekly demand</span><div class="input-wrap"><input id="baseDemand" type="number" min="1" step="1" value="80" /><span class="input-suffix">units</span></div></label>
+              <label class="field"><span>Season</span><select id="season"><option value="0">Winter</option><option value="1" selected>Spring</option><option value="2">Summer</option><option value="3">Fall</option></select></label>
+              <label class="field"><span>Demand level</span><select id="demand"><option value="0">Low</option><option value="1" selected>Medium</option><option value="2">High</option></select></label>
+              <label class="field"><span>Marketing</span><select id="marketing"><option value="0" selected>Off</option><option value="1">On</option></select></label>
+            </div>
+            <div class="setting-hint"><span class="hint-bulb">✳</span> Inputs shape the synthetic demand model. Higher prices reduce demand; marketing and seasonality can lift it.</div>
+          </section>
+
+          <section class="panel safety-panel" id="safety">
+            <div class="panel-heading">
+              <div><div class="section-kicker">GUARDRAILS</div><h2>Safety, by design</h2></div>
+              <span class="shield-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg> ACTIVE</span>
+            </div>
+            <div class="guardrail-list">
+              <div class="guardrail-row"><span class="guardrail-check">✓</span><span><strong>Price corridor</strong><small>Never below 80% or above 120% of regular price</small></span><span class="guardrail-state">Enforced</span></div>
+              <div class="guardrail-row"><span class="guardrail-check">✓</span><span><strong>Above unit cost</strong><small>Every allowed price stays above cost</small></span><span class="guardrail-state">Enforced</span></div>
+              <div class="guardrail-row"><span class="guardrail-pending">↗</span><span><strong>Large price changes</strong><small>Two-level moves wait for manager approval</small></span><span class="guardrail-state approval-state">Approval</span></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel activity-panel">
+          <div class="panel-heading">
+            <div><div class="section-kicker">RECENT ACTIVITY</div><h2>Episode decisions</h2></div>
+            <span class="activity-count" id="activityCount">0 decisions</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>WEEK</th><th>CONTEXT</th><th>ACTION</th><th>PRICE</th><th>EST. UNITS</th><th>WEEKLY PROFIT</th><th>STATUS</th></tr></thead>
+              <tbody id="activityBody"><tr class="empty-row"><td colspan="7">No decisions yet. Train the agent or simulate your current price to begin.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="footer-note">
+          <span>PRICEPILOT · ACADEMIC PROTOTYPE</span>
+          <span>Illustrative simulation only · Demand response is assumed, not learned from live transactions.</span>
+        </footer>
+      </main>
+    </div>
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
