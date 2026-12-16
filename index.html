@@ -37,7 +37,7 @@
         <div class="sidebar-spacer"></div>
         <div class="sidebar-note">
           <span class="note-icon">i</span>
-          <div><strong>Simulation mode</strong><p>Recommendations use a configurable demand model, not live sales data.</p></div>
+          <div><strong>Simulation mode</strong><p>Market signals are prototype estimates; live social and search trends need API connections.</p></div>
         </div>
         <div class="profile">
           <div class="avatar">SM</div>
@@ -66,14 +66,14 @@
 
         <section class="kpi-grid" aria-label="Current performance">
           <article class="kpi-card">
-            <div class="kpi-top"><span>CUMULATIVE PROFIT</span><span class="kpi-icon green-icon">₨</span></div>
-            <div class="kpi-value" id="profitValue">Rs. 0</div>
+            <div class="kpi-top"><span>CUMULATIVE PROFIT</span><span class="kpi-icon green-icon">Rs</span></div>
+            <div class="kpi-value" id="profitValue">Rs 0</div>
             <div class="kpi-foot"><span class="muted">12-week episode</span><span class="mini-tag" id="profitDelta">Start fresh</span></div>
           </article>
           <article class="kpi-card">
             <div class="kpi-top"><span>ACTIVE PRICE</span><span class="kpi-icon blue-icon">↗</span></div>
-            <div class="kpi-value" id="priceValue">Rs. 2,000.00</div>
-            <div class="kpi-foot"><span class="muted">Regular price <b id="regularPriceLabel">Rs. 2,000.00</b></span><span class="price-position" id="pricePosition">100% of regular</span></div>
+            <div class="kpi-value" id="priceValue">Rs 0</div>
+            <div class="kpi-foot"><span class="muted">Model baseline <b id="regularPriceLabel">Rs 0</b></span><span class="price-position" id="pricePosition">100% of regular</span></div>
           </article>
           <article class="kpi-card">
             <div class="kpi-top"><span>LAST WEEK'S UNITS</span><span class="kpi-icon amber-icon">▤</span></div>
@@ -94,7 +94,7 @@
               <div class="chart-legend"><span><i class="legend-line"></i> Weekly profit</span><span class="legend-period">12-week episode</span></div>
             </div>
             <div class="chart-wrap">
-              <div class="chart-y-labels"><span id="chartY1">Rs. 6,000</span><span id="chartY2">Rs. 4,000</span><span id="chartY3">Rs. 2,000</span><span>Rs. 0</span></div>
+              <div class="chart-y-labels"><span>Rs 60k</span><span>Rs 40k</span><span>Rs 20k</span><span>Rs 0</span></div>
               <svg id="profitChart" viewBox="0 0 640 190" role="img" aria-label="Chart of weekly profit"></svg>
               <div class="chart-x-labels"><span>Wk 1</span><span>Wk 3</span><span>Wk 6</span><span>Wk 9</span><span>Wk 12</span></div>
             </div>
@@ -122,20 +122,28 @@
         <div class="lower-grid">
           <section class="panel settings-panel">
             <div class="panel-heading">
-              <div><div class="section-kicker">SIMULATION INPUTS</div><h2>Set the shop's situation</h2></div>
+              <div><div class="section-kicker">BUSINESS PROFILE</div><h2>Tell us about your product</h2></div>
               <button class="reset-button" id="resetButton" title="Reset episode">↻ <span>Reset</span></button>
             </div>
-            <div class="settings-grid">
-              <label class="field"><span>Regular selling price (PKR)</span><div class="input-wrap"><span class="input-prefix">Rs.</span><input id="regularPrice" type="number" min="1" step="10" value="2000" /></div></label>
-              <label class="field"><span>Cost per product (PKR)</span><div class="input-wrap"><span class="input-prefix">Rs.</span><input id="unitCost" type="number" min="0" step="10" value="1100" /></div></label>
-              <label class="field"><span>Demand per product / week</span><div class="input-wrap"><input id="baseDemand" type="number" min="1" step="1" value="80" /><span class="input-suffix">units</span></div></label>
-              <label class="field"><span>Sales per product (last week)</span><div class="input-wrap"><input id="sales" type="number" min="0" step="1" value="65" /><span class="input-suffix">units</span></div></label>
-              <label class="field"><span>Number of products</span><div class="input-wrap"><input id="products" type="number" min="1" step="1" value="5" /><span class="input-suffix">products</span></div></label>
-              <label class="field"><span>Season</span><select id="season"><option value="0">Winter</option><option value="1" selected>Spring</option><option value="2">Summer</option><option value="3">Fall</option></select></label>
-              <label class="field"><span>Demand level</span><select id="demand"><option value="0">Low</option><option value="1" selected>Medium</option><option value="2">High</option></select></label>
-              <label class="field"><span>Marketing</span><select id="marketing"><option value="0" selected>Off</option><option value="1">On</option></select></label>
+            <div class="settings-grid business-input-grid">
+              <label class="field"><span>Product name</span><input class="plain-input" id="productName" type="text" value="Knitted Sweater" placeholder="e.g. Knitted Sweater" /></label>
+              <label class="field"><span>Product category</span><select id="productCategory"><option>Clothing</option><option>Food & Beverage</option><option>Beauty & Personal Care</option><option>Home & Living</option><option>Electronics</option><option>Accessories</option><option>Other</option></select></label>
+              <label class="field"><span>Unit production cost (PKR)</span><div class="input-wrap"><span class="input-prefix">Rs</span><input id="unitCost" type="number" min="1" step="1" value="1500" /></div></label>
+              <label class="field"><span>Monthly labour salary (PKR)</span><div class="input-wrap"><span class="input-prefix">Rs</span><input id="labourSalary" type="number" min="0" step="100" value="30000" /></div></label>
+              <label class="field"><span>Available stock</span><div class="input-wrap"><input id="availableStock" type="number" min="0" step="1" value="20" /><span class="input-suffix">units</span></div></label>
+              <label class="field"><span>Restocking time</span><div class="input-wrap"><input id="restockDays" type="number" min="1" step="1" value="14" /><span class="input-suffix">days</span></div></label>
+              <label class="field"><span>Marketing status</span><select id="marketing"><option value="0" selected>Inactive</option><option value="1">Active</option></select></label>
+              <label class="field"><span>Competitor price (optional)</span><div class="input-wrap"><span class="input-prefix">Rs</span><input id="competitorPrice" type="number" min="0" step="1" placeholder="Enter observed price" /></div></label>
+              <label class="field field-upload"><span>Sales history (CSV / Excel)</span><input class="file-input" id="salesFile" type="file" accept=".csv,.xlsx,.xls" /><small id="salesFileStatus">Optional · CSV supported in this prototype</small></label>
             </div>
-            <div class="setting-hint"><span class="hint-bulb">✳</span> Enter your weekly demand, last week’s sales and product count. The model uses these inputs to estimate total sales and profit across your product range.</div>
+            <div class="market-insights" aria-live="polite">
+              <div class="market-insights-heading"><div><div class="section-kicker">MARKET SIGNALS</div><h3>Demand outlook</h3></div><span id="marketSeason" class="market-season">Seasonal estimate</span></div>
+              <div class="demand-levels"><div class="demand-card low" id="lowDemandCard"><span>LOW</span><strong>Low demand</strong><small>Conservative sales outlook</small></div><div class="demand-card medium active" id="mediumDemandCard"><span>MEDIUM</span><strong>Medium demand</strong><small>Normal sales outlook</small></div><div class="demand-card high" id="highDemandCard"><span>HIGH</span><strong>High demand</strong><small>Strong sales outlook</small></div></div>
+              <p id="marketExplanation" class="market-explanation">Demand level is estimated from seasonality, product category, stock and sales history.</p>
+              <div class="market-sources"><span>Seasonality: calendar estimate</span><span>Trend signals: demo estimate</span><span>Competitors: optional manual input</span></div>
+            </div>
+            <div class="sr-only-fields" aria-hidden="true"><input id="regularPrice" type="hidden" value="3000"><input id="baseDemand" type="hidden" value="10"><select id="season"><option value="0">Winter</option><option value="1">Spring</option><option value="2">Summer</option><option value="3">Fall</option></select><select id="demand"><option value="0">Low</option><option value="1" selected>Medium</option><option value="2">High</option></select></div>
+            <div class="setting-hint"><span class="hint-bulb">✳</span> PricePilot calculates a suggested selling price from unit cost, allocated labour, demand outlook and inventory risk. No selling price is required from you.</div>
           </section>
 
           <section class="panel safety-panel" id="safety">
@@ -144,8 +152,8 @@
               <span class="shield-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg> ACTIVE</span>
             </div>
             <div class="guardrail-list">
-              <div class="guardrail-row"><span class="guardrail-check">✓</span><span><strong>Price corridor</strong><small>Never below 80% or above 120% of regular price</small></span><span class="guardrail-state">Enforced</span></div>
-              <div class="guardrail-row"><span class="guardrail-check">✓</span><span><strong>Above unit cost</strong><small>Every allowed price stays above cost</small></span><span class="guardrail-state">Enforced</span></div>
+              <div class="guardrail-row"><span class="guardrail-check">✓</span><span><strong>Price corridor</strong><small>Never below estimated unit cost plus allocated labour</small></span><span class="guardrail-state">Enforced</span></div>
+              <div class="guardrail-row"><span class="guardrail-check">✓</span><span><strong>Above unit cost</strong><small>Suggested price includes unit cost and labour allocation</small></span><span class="guardrail-state">Enforced</span></div>
               <div class="guardrail-row"><span class="guardrail-pending">↗</span><span><strong>Large price changes</strong><small>Two-level moves wait for manager approval</small></span><span class="guardrail-state approval-state">Approval</span></div>
             </div>
           </section>
@@ -166,11 +174,12 @@
 
         <footer class="footer-note">
           <span>PRICEPILOT · ACADEMIC PROTOTYPE</span>
-          <span>Illustrative simulation only · Demand response is assumed, not learned from live transactions.</span>
+          <span>Illustrative simulation only · Market trend indicators are illustrative until connected to live data sources.</span>
         </footer>
       </main>
     </div>
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

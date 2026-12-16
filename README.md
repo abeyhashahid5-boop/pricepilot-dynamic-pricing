@@ -1,22 +1,28 @@
-# PricePilot — Dynamic Pricing Lab
+# PricePilot — PKR Dynamic Pricing Prototype
 
-A no-dependency browser prototype for the Q-learning dynamic-pricing project. It includes a tabular Q-learning agent, a 12-week pricing episode, a synthetic demand simulator, business guardrails, and an inline manager approval step for two-level price changes.
+PricePilot is a front-end academic prototype that estimates a selling price for a small business product. The owner does **not** enter a selling price. They enter product and operating information, and the pricing simulator proposes a price in Pakistani rupees (PKR).
 
-## Run locally
+## Business-owner inputs
+- Product name and category
+- Unit production cost (PKR)
+- Monthly labour salary (PKR)
+- Available stock and restocking lead time
+- Sales history upload (CSV, XLSX or XLS; first worksheet / numeric sales or quantity column)
+- Marketing status
+- Optional manually observed competitor price (PKR)
 
-Open `index.html` in a modern browser. No build step, backend, dataset, or install is required.
+## Model estimates
+- Seasonal category factor from the current calendar month
+- Sales velocity from uploaded history, or a fallback estimate using stock and restocking time
+- Inventory coverage / stock risk
+- Low, medium or high demand band (shown with red, amber and green styling)
+- A model baseline price calculated from unit cost plus allocated labour, with the simulator exploring price levels around that baseline
+- Expected units and estimated weekly profit
 
-## Public demo
+## Important limitations
+This GitHub Pages version runs entirely in the browser. It does **not** currently connect to Google Trends, TikTok, Instagram, Facebook, competitor websites, or live market feeds. Its trend and seasonal signals are illustrative category-based estimates, not verified live social-media trends. Competitor price is optional manual input. Real live market research requires API credentials and a secure backend; do not put API keys in front-end JavaScript.
 
-The app is published with GitHub Pages at <https://abeyhashahid5-boop.github.io/pricepilot-dynamic-pricing/>. It runs in each visitor's browser; no account or sign-in is required.
+The Q-learning environment is a simulation, not a model trained on verified real-world market transactions. Use recommendations as decision support, not as guaranteed prices.
 
-## How the prototype works
-
-- The state table represents season (4 values), demand level (3), price level (9), and marketing (2): 216 states with five actions.
-- Price levels are 80% to 120% of regular price in 5% increments. A candidate price must also remain above unit cost.
-- The demand simulator uses configurable base demand plus illustrative season, marketing, and price-elasticity multipliers. Demand transitions and weekly sales include randomness.
-- Training runs 450 synthetic 12-week episodes with epsilon-greedy exploration. The policy maximizes cumulative simulated gross profit.
-- KEEP, LOWER, and RAISE recommendations can be applied directly. LOWER_BIG and RAISE_BIG require manager approval before the simulated week proceeds.
-- Use the inputs to explore scenarios, “Simulate at current price” to record a week, “Get recommendation” to inspect the policy, and “Reset” to restart the episode. Reset preserves the trained Q-table.
-
-This is an academic demonstration, not a production pricing system. Demand response is assumed rather than estimated from real sales, and all profit figures are simulated.
+## Run / deploy
+Open `index.html` locally or deploy the repository with GitHub Pages. XLSX/XLS import uses the SheetJS browser library from jsDelivr; CSV import is handled in-browser.

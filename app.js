@@ -28,8 +28,6 @@
     regular: el("regularPrice"),
     cost: el("unitCost"),
     demand: el("baseDemand"),
-    sales: el("sales"),
-    products: el("products"),
     season: el("season"),
     demandLevel: el("demand"),
     marketing: el("marketing"),
@@ -38,21 +36,57 @@
     regular: fields.regular.value,
     cost: fields.cost.value,
     demand: fields.demand.value,
-    sales: fields.sales.value,
-    products: fields.products.value,
   };
   let qTable = Array.from({ length: STATE_COUNT }, () => Array(ACTIONS.length).fill(0));
   let trained = false;
   let episode = { week: 1, profit: 0, history: [], priceIndex: 4, pending: null };
   let toastTimer;
 
+  let importedWeeklySales = null;
+  function updateBusinessModel() {
+    const unitCost = Math.max(0, Number(fields.cost.value) || 0);
+    const salary = Math.max(0, Number(el("labourSalary").value) || 0);
+    const stock = Math.max(0, Number(el("availableStock").value) || 0);
+    const restockDays = Math.max(1, Number(el("restockDays").value) || 14);
+    const month = new Date().getMonth();
+    const season = month === 11 || month <= 1 ? 0 : month <= 4 ? 1 : month <= 7 ? 2 : 3;
+    const category = el("productCategory").value;
+    const categoryFactor = category === "Clothing" ? ([0.9, 1.05, 0.92, 1.15][season])
+      : category === "Food & Beverage" ? ([1.05, 1.02, 1.12, 1.0][season])
+      : category === "Beauty & Personal Care" ? 1.04 : 1;
+    const weeklySales = importedWeeklySales || Math.max(1, stock * 7 / restockDays * 0.7);
+    const coverage = stock / Math.max(1, weeklySales);
+    const inventoryRisk = coverage < 0.5 ? "High stockout risk" : coverage > 4 ? "Slow-moving stock risk" : "Stock coverage looks balanced";
+    const marketingFactor = Number(fields.marketing.value) ? 1.12 : 1;
+    const trendIndex = category === "Clothing" && (season === 0 || season === 3) ? 1.12 : 1.0;
+    const demandScore = categoryFactor * marketingFactor * trendIndex;
+    const demandLevel = demandScore < 0.94 ? 0 : demandScore > 1.12 ? 2 : 1;
+    const estimatedWeeklyDemand = Math.max(1, Math.round(weeklySales * categoryFactor * marketingFactor * trendIndex));
+    const labourPerUnit = salary / Math.max(1, estimatedWeeklyDemand * 4.33);
+    const effectiveUnitCost = unitCost + labourPerUnit;
+    let baselinePrice = effectiveUnitCost * 1.55;
+    const competitor = Number(el("competitorPrice").value);
+    if (competitor > effectiveUnitCost) baselinePrice = baselinePrice * 0.75 + competitor * 0.25;
+    fields.regular.value = String(Math.max(effectiveUnitCost * 1.08, baselinePrice));
+    fields.demand.value = String(estimatedWeeklyDemand);
+    fields.season.value = String(season);
+    fields.demandLevel.value = String(demandLevel);
+    el("marketSeason").textContent = ["Winter", "Spring", "Summer", "Autumn"][season] + " outlook";
+    ["low", "medium", "high"].forEach((level, index) => el(level + "DemandCard").classList.toggle("active", index === demandLevel));
+    el("marketExplanation").textContent = `${DEMAND_LEVELS[demandLevel]} demand estimate for ${el("productName").value || "this product"}. Based on category seasonality, ${importedWeeklySales ? "uploaded sales history" : "a stock/restocking-based sales estimate"}, and marketing status. ${inventoryRisk}. Trend signal is illustrative, not a live social-media feed.`;
+    return { unitCost, salary, stock, restockDays, labourPerUnit, effectiveUnitCost, weeklySales, demandScore };
+  }
+
   function settings() {
+    const profile = updateBusinessModel();
     return {
       regular: Number(fields.regular.value),
-      cost: Number(fields.cost.value),
-      baseDemand: (Number(fields.demand.value) * 0.6) + (Number(fields.sales.value) * 0.4),
-      sales: Number(fields.sales.value),
-      products: Number(fields.products.value),
+      cost: profile.effectiveUnitCost,
+      unitCost: profile.unitCost,
+      labourPerUnit: profile.labourPerUnit,
+      stock: profile.stock,
+      restockDays: profile.restockDays,
+      baseDemand: Number(fields.demand.value),
       season: Number(fields.season.value),
       demand: Number(fields.demandLevel.value),
       marketing: Number(fields.marketing.value),
@@ -63,10 +97,8 @@
     const config = settings();
     const inputsValid = Number.isFinite(config.regular) && config.regular > 0
       && Number.isFinite(config.cost) && config.cost >= 0
-      && Number.isFinite(config.baseDemand) && config.baseDemand > 0
-      && Number.isFinite(config.sales) && config.sales >= 0
-      && Number.isFinite(config.products) && Number.isInteger(config.products) && config.products >= 1;
-    if (!inputsValid) return "Enter a valid price, cost, demand, sales and a whole-number product count (at least 1).";
+      && Number.isFinite(config.baseDemand) && config.baseDemand > 0;
+    if (!inputsValid) return "Enter a positive unit cost and valid stock or sales-history information.";
     const minAllowed = Math.max(config.regular * 0.8, config.cost + 0.01);
     if (minAllowed > config.regular * 1.2) return "Unit cost is too high: no price can satisfy both the cost and 120% price limit.";
     return "";
@@ -106,7 +138,8 @@
     const elasticity = 1.7;
     const units = config.baseDemand * DEMAND_FACTORS[demand] * SEASONS[season].factor
       * MARKETING_FACTORS[marketing] * Math.pow(relativePrice, -elasticity) * randomFactor;
-    return Math.max(0, Math.round(units * config.products));
+    const replenished = config.stock + config.baseDemand * Math.min(7, config.restockDays) / Math.max(1, config.restockDays);
+    return Math.max(0, Math.min(Math.round(units), Math.max(0, Math.round(replenished))));
   }
 
   function expectedProfit(config, demand, season, marketing, priceIndex) {
@@ -175,12 +208,12 @@
     toast("Episode reset. Your trained Q-table is preserved.");
   }
 
-  function formatMoney(value, digits = 2) {
-    return `Rs. ${new Intl.NumberFormat("en-PK", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value)}`;
+  function formatMoney(value, digits = 0) {
+    return `Rs ${new Intl.NumberFormat("en-PK", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(Number(value) || 0)}`;
   }
 
   function contextLabel(demand = Number(fields.demandLevel.value), marketing = Number(fields.marketing.value), season = Number(fields.season.value)) {
-    return `${DEMAND_LEVELS[demand]} demand · ${settings().products} products · ${SEASONS[season].name} · Marketing ${marketing ? "on" : "off"}`;
+    return `${DEMAND_LEVELS[demand]} demand · ${SEASONS[season].name} · Marketing ${marketing ? "on" : "off"}`;
   }
 
   function currentRecommendation() {
@@ -341,13 +374,9 @@
   function drawChart() {
     const svg = el("profitChart");
     const w = 640, h = 166, left = 5, right = 635, top = 8, bottom = 153;
-    const chartMax = Math.max(1000, Math.ceil(Math.max(0, ...episode.history.map((item) => item.profit)) / 1000) * 1000);
-    el("chartY1").textContent = formatMoney(chartMax, 0);
-    el("chartY2").textContent = formatMoney(chartMax * 2 / 3, 0);
-    el("chartY3").textContent = formatMoney(chartMax / 3, 0);
     const points = episode.history.map((item, index) => {
       const x = episode.history.length < 2 ? left + 18 : left + 18 + index * ((right - left - 36) / (EPISODE_WEEKS - 1));
-      return { x, y: bottom - Math.max(0, Math.min(item.profit, chartMax)) / chartMax * (bottom - top) };
+      return { x, y: bottom - Math.max(0, Math.min(item.profit, 700)) / 700 * (bottom - top) };
     });
     const line = points.map((point) => `${point.x},${point.y}`).join(" ");
     const area = points.length ? `${points[0].x},${bottom} ${line} ${points[points.length - 1].x},${bottom}` : "";
@@ -369,7 +398,7 @@
     el("profitValue").textContent = formatMoney(episode.profit, 0);
     el("priceValue").textContent = formatMoney(priceFor(episode.priceIndex));
     el("regularPriceLabel").textContent = formatMoney(config.regular);
-    el("pricePosition").textContent = `${Math.round(PRICE_LEVELS[episode.priceIndex] * 100)}% of regular`;
+    el("pricePosition").textContent = `${Math.round(PRICE_LEVELS[episode.priceIndex] * 100)}% of model baseline`;
     const last = episode.history[episode.history.length - 1];
     el("unitsValue").textContent = last ? last.units : "—";
     el("demandLabel").textContent = `${DEMAND_LEVELS[config.demand]} demand`;
@@ -412,10 +441,10 @@
   el("resetButton").addEventListener("click", () => resetEpisode(false));
   for (const input of Object.values(fields)) {
     input.addEventListener("change", () => {
-      if (input === fields.regular || input === fields.cost || input === fields.demand || input === fields.sales || input === fields.products) {
+      if (input === fields.regular || input === fields.cost || input === fields.demand) {
         const issue = validateSettings();
         if (issue) {
-          input.value = lastValidCoreInputs[input === fields.regular ? "regular" : input === fields.cost ? "cost" : input === fields.demand ? "demand" : input === fields.sales ? "sales" : "products"];
+          input.value = lastValidCoreInputs[input === fields.regular ? "regular" : input === fields.cost ? "cost" : "demand"];
           toast(issue);
           return;
         }
@@ -423,8 +452,6 @@
           regular: fields.regular.value,
           cost: fields.cost.value,
           demand: fields.demand.value,
-          sales: fields.sales.value,
-          products: fields.products.value,
         };
         qTable = Array.from({ length: STATE_COUNT }, () => Array(ACTIONS.length).fill(0));
         trained = false;
@@ -445,7 +472,46 @@
     });
   }
 
+  // Recalculate the model whenever a business-owner input changes.
+  ["productName", "productCategory", "unitCost", "labourSalary", "availableStock", "restockDays", "marketing", "competitorPrice"].forEach((id) => {
+    el(id).addEventListener("input", () => {
+      qTable = Array.from({ length: STATE_COUNT }, () => Array(ACTIONS.length).fill(0));
+      trained = false;
+      resetEpisode(false);
+      updateBusinessModel();
+    });
+    el(id).addEventListener("change", () => { updateBusinessModel(); renderAll(); });
+  });
+  el("salesFile").addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      let rows;
+      if (/\.csv$/i.test(file.name)) {
+        const text = await file.text();
+        rows = text.trim().split(/\r?\n/).map((line) => line.split(",").map((v) => v.replace(/^\"|\"$/g, "").trim()));
+      } else if (window.XLSX) {
+        const data = await file.arrayBuffer();
+        const workbook = XLSX.read(data, { type: "array" });
+        rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
+      } else throw new Error("Excel reader could not load. Please export the file as CSV.");
+      const header = (rows[0] || []).map((v) => String(v).toLowerCase());
+      let col = header.findIndex((v) => /units|quantity|sales|sold/.test(v));
+      if (col < 0) col = Math.max(0, header.length - 1);
+      const values = rows.slice(1).map((r) => Number(String(r[col] ?? "").replace(/[^0-9.]/g, ""))).filter((v) => Number.isFinite(v) && v >= 0);
+      if (!values.length) throw new Error("No numeric sales or quantity column found.");
+      importedWeeklySales = Math.max(1, values.reduce((a, b) => a + b, 0) / values.length);
+      el("salesFileStatus").textContent = `${file.name} · ${values.length} sales records loaded`;
+      updateBusinessModel();
+      qTable = Array.from({ length: STATE_COUNT }, () => Array(ACTIONS.length).fill(0));
+      trained = false;
+      resetEpisode(false);
+      toast("Sales history imported. Demand estimate updated.");
+    } catch (error) { toast(error.message || "Could not read this sales file."); }
+  });
+
   // Start with a learned policy so the prototype can be explored immediately.
+  updateBusinessModel();
   trainAgent(450);
   renderAll();
 })();

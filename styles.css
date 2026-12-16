@@ -226,3 +226,30 @@ tbody tr:last-child td { border-bottom: 0; }
   .recommendation-panel { min-height: 300px; }
   .footer-note { align-items: flex-start; gap: 6px; flex-direction: column; line-height: 1.4; }
 }
+
+/* Business-owner inputs and demand outlook */
+.plain-input { width:100%; min-width:0; height:34px; box-sizing:border-box; border:1px solid #e4e9e5; border-radius:5px; background:#fff; color:#405047; padding:0 9px; font-size:13px; font-family:inherit; outline:none; }
+.plain-input:focus, .file-input:focus { outline:2px solid #cfe7d9; border-color:#82bb9c; }
+.business-input-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.field-upload { min-width:0; }
+.file-input { width:100%; min-width:0; height:34px; padding:6px; box-sizing:border-box; border:1px solid #e4e9e5; border-radius:5px; background:#fff; color:#68766e; font-size:10px; }
+.field small { color:#9aa39d; font-size:9px; font-weight:400; }
+.market-insights { margin-top:18px; padding:15px; border:1px solid #edf1ed; border-radius:8px; background:#fbfdfb; }
+.market-insights-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.market-insights-heading h3 { margin:4px 0 0; color:#35483d; font-size:14px; }
+.market-season { color:#718078; background:#f0f5f1; padding:6px 9px; border-radius:20px; font-size:10px; }
+.demand-levels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:13px; }
+.demand-card { display:grid; gap:5px; padding:11px; border:1px solid transparent; border-radius:7px; opacity:.62; }
+.demand-card > span { font-size:9px; font-weight:800; letter-spacing:.8px; }
+.demand-card strong { font-size:11px; }
+.demand-card small { font-size:9px; line-height:1.4; }
+.demand-card.low { color:#9b5c56; background:#fff1ef; border-color:#f5d9d5; }
+.demand-card.medium { color:#94712f; background:#fff8e8; border-color:#f3e5bd; }
+.demand-card.high { color:#347a58; background:#eaf7ef; border-color:#d4ebdc; }
+.demand-card.active { opacity:1; box-shadow:0 0 0 2px currentColor inset; }
+.market-explanation { margin:12px 0 8px; color:#6f7e74; font-size:10px; line-height:1.5; }
+.market-sources { display:flex; flex-wrap:wrap; gap:6px; }
+.market-sources span { padding:4px 7px; border-radius:4px; background:#f0f3f0; color:#849087; font-size:8px; }
+.sr-only-fields { display:none; }
+@media (max-width:720px) { .business-input-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:480px) { .business-input-grid,.demand-levels { grid-template-columns:1fr; } .demand-card { grid-template-columns:60px 1fr; align-items:center; } .demand-card small { grid-column:2; } }
